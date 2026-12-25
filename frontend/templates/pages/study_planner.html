@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+{% block title %}AI Study Planner – Exam-Driven Timetable &amp; Makeup Scheduling{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Custom styles for Study Planner */
+  .subject-card {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    border-left: 4px solid #dee2e6;
+  }
+  .subject-card.selected {
+    border-left-color: #0d6efd;
+    background-color: #f8faff;
+  }
+  .priority-badge-high {
+    background-color: #dc3545;
+    color: #fff;
+  }
+  .priority-badge-medium {
+    background-color: #fd7e14;
+    color: #fff;
+  }
+  .priority-badge-low {
+    background-color: #198754;
+    color: #fff;
+  }
+  .priority-badge-completed {
+    background-color: #6c757d;
+    color: #fff;
+  }
+  .timetable-row-break {
+    background-color: #f1f8ff;
+    font-style: italic;
+  }
+  .timetable-row-makeup {
+    background-color: #fff9e6;
+    border-left: 4px solid #ffc107 !important;
+  }
+  .timetable-time {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    min-width: 110px;
+  }
+  .progress-sm {
+    height: 6px;
+  }
+
+  /* Print Styles */
+  @media print {
+    #sidebar, .top-navbar, .page-header, #planner-input-column, .btn, .card-footer, .no-print, #student-selector-bar {
+      display: none !important;
+    }
+    #main-content {
+      margin-left: 0 !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+    .print-only {
+      display: block !important;
+    }
+    #planner-results-column {
+      width: 100% !important;
+    }
+    .card {
+      border: 1px solid #ccc !important;
+      box-shadow: none !important;
+      page-break-inside: avoid;
+    }
+  }
+  .print-only {
+    display: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+      <h2 class="fw-semibold">AI Study Planner: Priority-Driven Revision &amp; Timetable</h2>
+      <p class="text-muted mb-0">
+        Personalized daily study timetable and subject prioritization with automatic makeup study scheduling for missed lectures.
+      </p>
+    </div>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6" id="planner-engine-badge">
+      <i class="bi bi-cpu me-1"></i>Decision Tree ML &amp; Rule Engine
+    </span>
+  </div>
+</div>
+
+<!-- ── Methodology Disclosure ────────────────────────────────────────────── -->
+<div class="alert alert-info border-0 shadow-sm p-3 mb-4" role="alert">
+  <div class="d-flex">
+    <i class="bi bi-info-circle-fill fs-4 me-3 text-info flex-shrink-0"></i>
+    <div>
+      <div class="fw-semibold">Decision Tree Priority Prediction &amp; Pedagogical Policy Disclosure</div>
+      <div class="small text-muted mt-1">
+        Subject priorities are predicted using a supervised <strong>Decision Tree classifier</strong> trained to approximate SmartAttend's 5-factor pedagogical policy:
+        <strong>Exam Urgency (35%)</strong>, <strong>Syllabus Deficit (20%)</strong>, <strong>Confidence Level (20%)</strong>,
+        <strong>Quiz Performance (15%)</strong>, and <strong>Weak Topics Count (10%)</strong>.
+        When classes are missed, the planner automatically reschedules suitable study slots to cover missed topics without overlapping sessions.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Student Profile Selector Bar ──────────────────────────────────────── -->
+<div class="card border-0 shadow-sm mb-4" id="student-selector-bar">
+  <div class="card-body p-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 480px;">
+        <label for="student-select" class="fw-semibold text-muted small text-uppercase text-nowrap mb-0">
+          <i class="bi bi-person-circle text-primary me-1"></i>Student Profile:
+        </label>
+        <select class="form-select form-select-sm fw-semibold" id="student-select">
+          <option value="">Loading students...</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2 align-items-center flex-wrap" id="student-status-badges">
+        <span class="badge bg-light text-dark border px-2 py-1" id="badge-attendance-pct" title="Single source of truth: Mark Attendance module">Attendance: --%</span>
+        <span class="badge bg-light text-secondary border px-2 py-1 d-none" id="badge-attendance-detail">Attended: 0 | Missed: 0</span>
+        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 d-none" id="badge-missed-alert">0 Missed</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Small Notification: Makeup Study Rescheduled Alert ─────────────────── -->
+<div id="makeup-alert-banner" class="alert alert-warning border-0 shadow-sm p-3 mb-4 d-none" role="alert">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-bell-fill fs-5 me-2 text-warning flex-shrink-0"></i>
+      <span id="makeup-alert-message" class="small fw-semibold text-dark">
+        Your study timetable has been adjusted because you missed a lecture.
+      </span>
+    </div>
+    <span class="badge bg-warning text-dark small" id="makeup-alert-badge">Makeup Session Scheduled</span>
+  </div>
+</div>
+
+<!-- Print header (hidden on screen) -->
+<div class="print-only mb-4">
+  <h2 class="fw-bold">SmartAttend — Daily Study Timetable</h2>
+  <p class="text-muted" id="print-date-display"></p>
+  <hr />
+</div>
+
+<div class="row g-4">
+  <!-- ── Left Column: Subject Selection & Schedule Settings ──────────────── -->
+  <div class="col-xl-5 col-lg-6" id="planner-input-column">
+
+    <!-- Card 1: Subjects Configuration -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent fw-semibold py-3 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-journal-bookmark me-2 text-primary"></i>Select Subjects &amp; Inputs</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btn-select-all-subjects">
+          Select All
+        </button>
+      </div>
+      <div class="card-body p-3">
+        <p class="text-muted small mb-3">
+          Subjects are loaded dynamically from your course database. Enable the subjects you wish to revise today.
+        </p>
+
+        <!-- Loading spinner for subjects -->
+        <div id="subjects-loading" class="text-center py-4">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+          <span class="ms-2 small text-muted">Loading subjects from database...</span>
+        </div>
+
+        <!-- No subjects alert -->
+        <div id="no-subjects-alert" class="alert alert-warning d-none" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          No active subjects found in the database. Please add subjects via the <a href="{{ url_for('pages.subjects') }}">Subjects page</a> first.
+        </div>
+
+        <!-- Subjects Container -->
+        <div id="subjects-container" class="d-none d-flex flex-column gap-3">
+          <!-- Dynamically populated via study_planner.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Daily Schedule Preferences -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent fw-semibold py-3">
+        <i class="bi bi-sliders me-2 text-primary"></i>Daily Schedule Preferences
+      </div>
+      <div class="card-body p-3">
+        <!-- Available Daily Study Hours -->
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="field-daily-hours">
+            Available Study Time Today <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="field-daily-hours" min="0.5" max="16.0" step="0.5" value="3.0" required />
+            <span class="input-group-text">hours / day</span>
+          </div>
+          <div class="form-text small">Total uninterrupted time you can dedicate to study today (0.5 – 16 hrs).</div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <!-- Preferred Session Duration -->
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="field-session-dur">
+              Study Session Duration <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="field-session-dur" required>
+              <option value="25">25 min (Pomodoro)</option>
+              <option value="30">30 min</option>
+              <option value="45" selected>45 min (Recommended)</option>
+              <option value="60">60 min (1 hour)</option>
+              <option value="90">90 min (Intensive)</option>
+            </select>
+          </div>
+
+          <!-- Break Duration -->
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="field-break-dur">
+              Break Between Sessions <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="field-break-dur" required>
+              <option value="5">5 min</option>
+              <option value="10" selected>10 min (Recommended)</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <!-- Start Time -->
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="field-start-time">
+              Daily Study Start Time
+            </label>
+            <input type="time" class="form-control" id="field-start-time" value="09:00" />
+            <div class="form-text small">Default: 09:00 AM</div>
+          </div>
+
+          <!-- Optional End Time -->
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="field-end-time">
+              Target Finish Time <span class="text-muted">(Optional)</span>
+            </label>
+            <input type="time" class="form-control" id="field-end-time" />
+            <div class="form-text small">Warns if schedule runs past this.</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <button type="button" class="btn btn-primary w-100 py-2 fw-semibold" id="btn-generate-plan">
+          <i class="bi bi-calendar2-check-fill me-2"></i>Generate Study Plan &amp; Timetable
+        </button>
+        <button type="button" class="btn btn-outline-secondary w-100 btn-sm mt-2" id="btn-reset-form">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Schedule Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right Column: Timetable & Priority Output ──────────────────────── -->
+  <div class="col-xl-7 col-lg-6" id="planner-results-column">
+
+    <!-- Error Alert Container -->
+    <div id="planner-error-alert" class="alert alert-danger d-none shadow-sm mb-4" role="alert">
+      <div class="d-flex align-items-start">
+        <i class="bi bi-exclamation-octagon-fill fs-4 me-3 text-danger flex-shrink-0"></i>
+        <div>
+          <div class="fw-semibold" id="planner-error-title">Scheduling Error</div>
+          <div class="small" id="planner-error-message"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warnings / Notes Container -->
+    <div id="planner-warnings-container" class="d-none mb-4">
+      <!-- Dynamically populated -->
+    </div>
+
+    <!-- ── Small "Missed Topics / Makeup Sessions" Card (Shown only when makeup tasks exist) ── -->
+    <div id="makeup-sessions-card" class="card border-0 shadow-sm mb-4 d-none">
+      <div class="card-header bg-transparent fw-semibold py-2 px-3 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-journal-x me-2 text-danger"></i>Missed Classes – Portions to Cover</span>
+        <span class="badge bg-danger text-white" id="makeup-pending-count">0 Pending</span>
+      </div>
+      <div class="card-body p-3">
+        <p class="text-muted small mb-2">
+          Topics missed from absent lectures are scheduled into your timetable below. Mark as completed once revised:
+        </p>
+        <div id="makeup-topics-list" class="d-flex flex-column gap-2">
+          <!-- Dynamically populated with pending/completed makeup topics -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Initial Placeholder State -->
+    <div id="planner-empty-state" class="card border-0 shadow-sm text-center py-5 px-3">
+      <div class="card-body">
+        <i class="bi bi-calendar-range text-primary display-4 mb-3 d-block"></i>
+        <h5 class="fw-semibold">Ready to Schedule Your Study Sessions</h5>
+        <p class="text-muted small mx-auto" style="max-width: 440px;">
+          Select your subjects on the left, enter upcoming exam dates, confidence levels, and syllabus progress, then click
+          <strong>Generate Study Plan &amp; Timetable</strong> to build your optimized daily schedule.
+        </p>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="planner-loading-state" class="card border-0 shadow-sm text-center py-5 d-none">
+      <div class="card-body">
+        <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+        <h6 class="fw-semibold">Optimizing Your Study Schedule...</h6>
+        <p class="text-muted small mb-0">Computing exam urgency, syllabus deficit, and allocating conflict-free study blocks.</p>
+      </div>
+    </div>
+
+    <!-- Results Container -->
+    <div id="planner-results-container" class="d-none">
+
+      <!-- Schedule KPI Overview Bar -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-3 col-6">
+          <div class="card border-0 shadow-sm p-3 text-center bg-white">
+            <span class="text-muted small fw-semibold text-uppercase">Study Time</span>
+            <span class="fs-4 fw-bold text-primary mt-1" id="stat-study-time">0h 0m</span>
+          </div>
+        </div>
+        <div class="col-sm-3 col-6">
+          <div class="card border-0 shadow-sm p-3 text-center bg-white">
+            <span class="text-muted small fw-semibold text-uppercase">Sessions</span>
+            <span class="fs-4 fw-bold text-success mt-1" id="stat-sessions-count">0</span>
+          </div>
+        </div>
+        <div class="col-sm-3 col-6">
+          <div class="card border-0 shadow-sm p-3 text-center bg-white">
+            <span class="text-muted small fw-semibold text-uppercase">Breaks</span>
+            <span class="fs-4 fw-bold text-info mt-1" id="stat-break-time">0m</span>
+          </div>
+        </div>
+        <div class="col-sm-3 col-6">
+          <div class="card border-0 shadow-sm p-3 text-center bg-white">
+            <span class="text-muted small fw-semibold text-uppercase">End Time</span>
+            <span class="fs-4 fw-bold text-dark mt-1" id="stat-end-time">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Bar (Print / Export) -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-semibold mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>Daily Study Timetable</h5>
+        <div class="btn-group no-print">
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-export-text">
+            <i class="bi bi-file-text me-1"></i>Copy Text
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="btn-print-timetable">
+            <i class="bi bi-printer me-1"></i>Print Timetable
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Timetable Card -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" id="timetable-table">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 130px;">Time Slot</th>
+                <th style="width: 140px;">Session / Type</th>
+                <th>Subject &amp; Focus Topic</th>
+                <th class="d-none d-md-table-cell" style="width: 180px;">Action Guidance</th>
+              </tr>
+            </thead>
+            <tbody id="timetable-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ranked Subjects & Prioritization Analysis -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent fw-semibold py-3 d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-bar-chart-steps me-2 text-primary"></i>Subject Priority Analysis &amp; Focus Advice</span>
+          <span class="badge bg-secondary-subtle text-secondary small">Ranked by Urgency &amp; Need</span>
+        </div>
+        <div class="card-body p-3" id="ranked-subjects-container">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/study_planner.js') }}"></script>
+{% endblock %}

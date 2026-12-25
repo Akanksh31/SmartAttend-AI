@@ -1,0 +1,38 @@
+{
+  "random_seed": 42,
+  "optimal_k": 4,
+  "silhouette_score": 0.3077,
+  "inertia": 656.66,
+  "k_evaluation": {
+    "k_values": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "inertias": [
+      1050.1886179031198,
+      787.404897606905,
+      656.6629309860878,
+      597.2208166219364,
+      536.6369858984965
+    ],
+    "silhouettes": [
+      0.4879540710551326,
+      0.38885660348398776,
+      0.30767991040155035,
+      0.3136286866735164,
+      0.3012292504416365
+    ]
+  },
+  "dataset_size": 520,
+  "features": [
+    "study_hours_per_week",
+    "revision_frequency",
+    "practical_frequency",
+    "attendance_percentage",
+    "current_marks"
+  ],
+  "notice": "SYNTHETIC BENCHMARK NOTICE: Trained on a synthetic study behavior dataset for development and algorithmic evaluation. Clusters have not been validated on real students."
+}

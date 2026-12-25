@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Academic Performance Prediction – Smart Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+      <h2 class="fw-semibold">Academic Performance Prediction</h2>
+      <p class="text-muted mb-0">Machine learning regression for end-of-course final mark forecasting</p>
+    </div>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6">
+      <i class="bi bi-mortarboard-fill me-1"></i>Academic &amp; Attendance ML Model
+    </span>
+  </div>
+</div>
+
+<!-- ── Prominent Academic Viva / Benchmark Notice ────────────────────────── -->
+<div class="alert alert-warning border-0 shadow-sm p-3 mb-4" role="alert">
+  <div class="d-flex">
+    <i class="bi bi-exclamation-triangle-fill fs-4 me-3 text-warning"></i>
+    <div>
+      <div class="fw-semibold">Academic Viva Notice &amp; Educational Disclaimer</div>
+      <div class="small text-muted mt-1">
+        This machine learning regression model is trained on the official
+        <strong>UCI Student Performance Benchmark</strong> (Cortez &amp; Silva, 2008), using the
+        standard secondary-school grading scale (<strong>0–20 marks</strong>, passing mark &ge; 10).
+        It demonstrates regression mechanics, cross-validation, and error metrics using purely academic and attendance data.
+        <strong>It is NOT calibrated or validated for RV University autonomous engineering grading standards</strong>
+        (10-point SGPA/CGPA or CIE/SEE evaluation). Predictions represent statistical regression estimates, not guaranteed outcomes.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- ── Input Form Panel (Left Column): Academic & Attendance Metrics Only ── -->
+  <div class="col-lg-6">
+    <form id="academic-form" novalidate>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent fw-semibold py-3">
+          <i class="bi bi-journal-text me-2 text-primary"></i>Academic &amp; Attendance Metrics
+        </div>
+        <div class="card-body p-4">
+          <p class="text-muted small mb-4">
+            Provide the student's ongoing course evaluations, class attendance, and study preparation.
+          </p>
+
+          <!-- First & Second Period Examination Grades -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="field-G1">
+                First Period Grade (G1) <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <input type="number" class="form-control" id="field-G1" min="0" max="20" step="0.5" value="13.0" required />
+                <span class="input-group-text">/ 20</span>
+              </div>
+              <div class="form-text small">First trimester / CIE evaluation (0–20)</div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="field-G2">
+                Second Period Grade (G2) <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <input type="number" class="form-control" id="field-G2" min="0" max="20" step="0.5" value="13.0" required />
+                <span class="input-group-text">/ 20</span>
+              </div>
+              <div class="form-text small text-primary fw-semibold">Mid-term evaluation (#1 Predictor)</div>
+            </div>
+          </div>
+
+          <!-- Past Failures & Study Time -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="field-failures">
+                Past Failures
+              </label>
+              <select class="form-select" id="field-failures">
+                <option value="0" selected>0 (No past failures)</option>
+                <option value="1">1 failure</option>
+                <option value="2">2 failures</option>
+                <option value="3">3 failures</option>
+                <option value="4">4+ failures</option>
+              </select>
+              <div class="form-text small">Past class shortages / backlogs</div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="field-studytime">
+                Weekly Study Time
+              </label>
+              <select class="form-select" id="field-studytime">
+                <option value="1">&lt; 2 hours / week</option>
+                <option value="2" selected>2 to 5 hours / week</option>
+                <option value="3">5 to 10 hours / week</option>
+                <option value="4">&gt; 10 hours / week</option>
+              </select>
+              <div class="form-text small">Dedicated preparation time</div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="d-grid pt-2">
+            <button type="submit" class="btn btn-primary py-2 fw-semibold" id="btn-submit-predict">
+              <i class="bi bi-cpu-fill me-2"></i>Predict Final Grade (G3)
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── Results & Insights Panel (Right Column) ────────────────────────── -->
+  <div class="col-lg-6">
+    <!-- Prediction Output Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent fw-semibold py-3 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-award me-2 text-primary"></i>Predicted Final Mark</span>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="res-mode-badge">Academic ML</span>
+      </div>
+      <div class="card-body text-center p-4">
+        <!-- Initial prompt before run -->
+        <div id="res-placeholder" class="py-4 text-muted">
+          <i class="bi bi-calculator fs-1 mb-2 d-block text-secondary"></i>
+          Enter the academic and attendance metrics, then click <strong>Predict Final Grade</strong>.
+        </div>
+
+        <!-- Populated Prediction Result -->
+        <div id="res-content" class="d-none">
+          <div class="mb-2">
+            <span class="text-muted small text-uppercase fw-semibold">Estimated G3 Mark</span>
+            <div class="display-3 fw-bold text-primary my-1" id="res-grade">—</div>
+            <div class="text-muted small" id="res-percentage">—</div>
+          </div>
+
+          <div class="my-3">
+            <span class="badge px-3 py-2 fs-6" id="res-band-badge">Pass</span>
+          </div>
+
+          <!-- Error margin info box -->
+          <div class="alert alert-light border small text-start p-3 my-3">
+            <div class="fw-semibold text-dark mb-1">
+              <i class="bi bi-graph-up me-1 text-primary"></i>Model Accuracy &amp; Expected Error:
+            </div>
+            <div class="text-muted" id="res-model-info">
+              Linear Regression (Trained on Academic &amp; Attendance Metrics)
+            </div>
+            <div class="d-flex justify-content-between mt-2 pt-2 border-top">
+              <span>Test MAE: <strong id="res-mae">&plusmn;1.29 pts</strong></span>
+              <span>Test RMSE: <strong id="res-rmse">2.12</strong></span>
+              <span>Test R&sup2;: <strong id="res-r2" class="text-success">+0.782</strong></span>
+            </div>
+          </div>
+
+          <!-- Relative Coefficient Magnitude -->
+          <div class="text-start mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="fw-semibold small text-muted text-uppercase">
+                <i class="bi bi-bar-chart-fill me-1 text-primary"></i>Relative Coefficient Magnitude
+              </div>
+              <span class="badge bg-light text-secondary border small">Linear Regression (|&beta;*|)</span>
+            </div>
+            <p class="text-muted small mb-3" style="font-size: 0.8rem;">
+              These percentages show the relative magnitude of standardized regression coefficients in the fitted Linear Regression model. They indicate how strongly each feature influences predictions given the other features, and do <strong>not</strong> represent direct causation or prediction accuracy.
+            </p>
+            <div id="res-features-list">
+              <!-- Dynamically populated progress bars via academic.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparative Regressor Benchmark Card -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold py-3 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-table me-2 text-primary"></i>Evaluated Regressors Benchmark</span>
+        <span class="badge bg-light text-muted border small">5-Fold CV (Seed 42)</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0" id="benchmark-table">
+            <thead class="table-light small">
+              <tr>
+                <th class="ps-3">Model</th>
+                <th>CV MAE</th>
+                <th>Test MAE</th>
+                <th class="pe-3">Test R&sup2;</th>
+              </tr>
+            </thead>
+            <tbody class="small" id="benchmark-tbody">
+              <tr>
+                <td class="ps-3 fw-bold text-primary">
+                  Linear Regression (OLS) <i class="bi bi-star-fill text-warning ms-1"></i>
+                </td>
+                <td>1.138</td>
+                <td>1.292</td>
+                <td class="pe-3 text-success fw-bold">+0.782</td>
+              </tr>
+              <tr>
+                <td class="ps-3">Random Forest Regressor</td>
+                <td>1.152</td>
+                <td>1.245</td>
+                <td class="pe-3">+0.806</td>
+              </tr>
+              <tr>
+                <td class="ps-3">Decision Tree Regressor</td>
+                <td>1.171</td>
+                <td>1.379</td>
+                <td class="pe-3">+0.766</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer bg-transparent small text-muted">
+        <i class="bi bi-shield-check me-1 text-success"></i>Trained on academic &amp; attendance metrics with zero data leakage.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/academic.js') }}"></script>
+{% endblock %}

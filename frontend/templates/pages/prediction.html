@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Prediction – Smart Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h2 class="fw-semibold">ML Attendance Prediction</h2>
+  <p class="text-muted mb-0">End-of-semester prediction, risk classification, trend forecast, and what-if simulation</p>
+</div>
+
+<div class="row g-4">
+  <!-- ── Query Panel ───────────────────────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold">Run Prediction</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label small">Student ID</label>
+          <input type="text" class="form-control form-control-sm" id="pred-student-id"
+                 placeholder="e.g. 1RUA25CSE0037" list="pred-student-list" />
+          <datalist id="pred-student-list"></datalist>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Subject</label>
+          <select class="form-select form-select-sm" id="pred-subject">
+            <option value="">Select subject</option>
+          </select>
+        </div>
+        <button class="btn btn-primary w-100 btn-sm" id="btn-predict">
+          <i class="bi bi-lightning-charge me-1"></i>Predict
+        </button>
+      </div>
+    </div>
+
+    <!-- What-if panel -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">What-If Simulation</div>
+      <div class="card-body">
+        <label class="form-label small">If student attends</label>
+        <div class="input-group input-group-sm mb-3">
+          <input type="number" class="form-control" id="whatif-classes" min="0" max="100" value="5" />
+          <span class="input-group-text">more classes</span>
+        </div>
+        <button class="btn btn-outline-primary w-100 btn-sm" id="btn-whatif">
+          <i class="bi bi-arrow-repeat me-1"></i>Simulate
+        </button>
+        <div id="whatif-result" class="mt-3 d-none">
+          <div class="alert alert-info p-2 small mb-0" id="whatif-msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Results Panel ─────────────────────────────────────────────── -->
+  <div class="col-lg-8">
+    <!-- Summary cards -->
+    <div class="row g-3 mb-3" id="pred-summary-row">
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+          <div class="text-muted small">Current %</div>
+          <div class="fw-bold fs-3 text-primary" id="pred-current">—</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+          <div class="text-muted small">Predicted End %</div>
+          <div class="fw-bold fs-3 text-info" id="pred-predicted">—</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+          <div class="text-muted small">Risk Level</div>
+          <div class="fw-bold fs-3" id="pred-risk">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance guidance / Shortage advice box -->
+    <div class="alert alert-light border shadow-sm p-3 mb-3 d-none" id="pred-advice-box">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-info-circle-fill fs-3 me-3 text-primary" id="pred-advice-icon"></i>
+        <div>
+          <div class="fw-semibold small" id="pred-advice-title">Attendance Guidance</div>
+          <div class="small" id="pred-advice-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Machine Learning Risk Forecast (Logistic Regression + Gradient Descent) -->
+    <div class="card border-0 shadow-sm mb-3" id="ml-prediction-card">
+      <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+          <i class="bi bi-cpu me-1 text-primary"></i>ML Risk Forecast (Logistic Regression)
+        </span>
+        <span class="badge bg-secondary" id="ml-model-badge">Untrained</span>
+      </div>
+      <div class="card-body">
+        <!-- Trained Model View -->
+        <div id="ml-trained-view" class="d-none">
+          <div class="row align-items-center mb-3">
+            <div class="col-sm-6">
+              <div class="small text-muted mb-1">Probability of Completing Semester &ge; 75%:</div>
+              <div class="d-flex align-items-center">
+                <div class="progress flex-grow-1 me-2" style="height: 12px;">
+                  <div class="progress-bar bg-success" id="ml-prob-safe-bar" role="progressbar" style="width: 0%;"></div>
+                </div>
+                <span class="fw-bold" id="ml-prob-safe-val">0%</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="small text-muted mb-1">Risk Classification (ML):</div>
+              <span class="badge px-3 py-2 fs-6" id="ml-risk-badge">SAFE</span>
+            </div>
+          </div>
+
+          <div class="small text-muted mb-2 fw-semibold">Model Feature Signals &amp; Learned Weights:</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0" id="ml-features-table">
+              <thead class="table-light">
+                <tr class="small">
+                  <th>Feature</th>
+                  <th>Student Value</th>
+                  <th>Model Weight (w)</th>
+                  <th>Impact</th>
+                </tr>
+              </thead>
+              <tbody id="ml-features-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-light border small text-muted mt-3 mb-0 py-2 px-3">
+            <i class="bi bi-info-circle text-primary me-1"></i>
+            <strong>Rule-based vs. ML Risk:</strong> The top summary cards show statutory eligibility calculated deterministically from classes held to date. The ML forecast evaluates disengagement velocity, absence streaks, and scheduling patterns to estimate the statistical probability of finishing &ge; 75% by semester end.
+          </div>
+        </div>
+
+        <!-- Untrained / Readiness Notice View -->
+        <div id="ml-untrained-view">
+          <div class="alert alert-light border mb-0 p-3">
+            <div class="d-flex">
+              <i class="bi bi-info-circle text-primary fs-4 me-3 flex-shrink-0"></i>
+              <div>
+                <h6 class="fw-semibold mb-1">Traditional ML Classifier Standby</h6>
+                <p class="small text-muted mb-2">
+                  The Logistic Regression model (trained via Gradient Descent with Binary Cross-Entropy Loss) is integrated.
+                  Because only active session records exist in the development database, the model remains honest and untrained until historical semester records are supplied.
+                </p>
+                <div class="small">
+                  <strong>Live Feature Vector Extracted:</strong>
+                  <div class="bg-light p-2 rounded mt-1 font-monospace small" id="ml-raw-features-display">
+                    Select a student and subject to inspect extracted ML features.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trend chart -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold">Attendance Trend &amp; Forecast</div>
+      <div class="card-body">
+        <canvas id="chart-pred-trend" height="120"></canvas>
+      </div>
+    </div>
+
+    <!-- Subject-wise prediction table -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">Subject-wise Prediction</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0" id="table-subjectwise-pred">
+            <thead class="table-light">
+              <tr>
+                <th>Subject</th><th>Current %</th>
+                <th>Predicted %</th><th>Risk</th><th>Classes Needed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="text-center text-muted py-3">Run a prediction first</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+{% endblock %}

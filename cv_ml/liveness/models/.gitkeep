@@ -1,0 +1,2 @@
+# Place trained liveness model weights here (e.g. MiniFASNetV2.onnx)
+# These files are large; add them to .gitignore or use Git LFS.

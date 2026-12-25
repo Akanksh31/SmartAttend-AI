@@ -1,0 +1,44 @@
+# ============================================================
+#  Smart Attendance — Python Dependencies
+#  Install with:  pip install -r requirements.txt
+# ============================================================
+
+# ── Web framework ──────────────────────────────────────────────
+Flask==3.0.3
+flask-sqlalchemy==3.1.1
+PyMySQL==1.1.1
+python-dotenv==1.0.1
+Werkzeug==3.0.3
+
+# ── Computer Vision ────────────────────────────────────────────
+# NOTE: opencv-python-headless is used instead of opencv-python
+# because the Flask server is headless (no GUI windows needed).
+# numpy 2.x is required for Python 3.14 pre-built wheels.
+opencv-python-headless>=5.0.0   # face detection; no GUI dependency
+numpy>=2.1                       # required by opencv; 2.x for Python 3.14+
+Pillow>=10.0.0                   # image loading / saving
+scikit-learn>=1.5.0              # distance metrics, train/test split
+
+# ── Face recognition & embeddings ─────────────────────────────
+# Choose one embedding model and uncomment it when ready:
+# keras-facenet==0.3.2          # FaceNet via Keras  (Module 2)
+# insightface==0.7.3            # ArcFace/RetinaFace  (Module 2/3)
+# mtcnn==0.1.1                  # MTCNN detector      (Module 2)
+
+# ── Liveness / anti-spoofing ───────────────────────────────────
+# onnxruntime==1.19.2           # run MiniFASNet ONNX model (Module 4)
+
+# ── ML / Data science ─────────────────────────────────────────
+# (Gradient Descent is hand-rolled; only numpy needed for core model)
+# scikit-learn is installed above with CV packages
+matplotlib>=3.9.0               # learning-curve & evaluation plots
+pandas>=2.2.0                   # data manipulation for feature engineering
+
+# ── Testing ───────────────────────────────────────────────────
+pytest==8.3.2
+pytest-flask==1.3.0
+
+# ── Dev utilities ─────────────────────────────────────────────
+flask-cors==4.0.1               # allow browser → API calls during dev
+gunicorn==22.0.0                # production WSGI server (Linux/Mac)
+# waitress==3.0.0               # production WSGI server (Windows alternative)

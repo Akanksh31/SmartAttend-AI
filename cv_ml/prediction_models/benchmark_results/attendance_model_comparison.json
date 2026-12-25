@@ -1,0 +1,139 @@
+{
+  "dataset_notice": "SIMULATED BENCHMARK DATA: Results are derived from synthetic student attendance trajectories (attendance_training_data.csv). They evaluate algorithmic mechanics and comparative behavior under identical benchmark conditions, but cannot prove real-world predictive validity for empirical university cohorts.",
+  "dataset_path": "D:\\desktop\\smart attendance\\cv_ml\\training_data\\attendance_training_data.csv",
+  "total_samples": 500,
+  "feature_names": [
+    "current_percentage",
+    "classes_remaining",
+    "recent_trend",
+    "absence_streak",
+    "day_of_week_pattern"
+  ],
+  "train_samples": 375,
+  "test_samples": 125,
+  "test_class_distribution": {
+    "safe_y1": 68,
+    "shortage_y0": 57
+  },
+  "random_state": 42,
+  "cv_folds": 5,
+  "models": {
+    "Custom_Logistic_Regression_GD": {
+      "model_type": "Logistic Regression (Custom NumPy GD)",
+      "is_baseline": true,
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_iterations": 800,
+        "batch_size": 16,
+        "loss": "Binary Cross-Entropy"
+      },
+      "train_cv_f1_mean": 0.8278,
+      "train_cv_f1_std": 0.0421,
+      "accuracy": 0.84,
+      "precision": 0.8243,
+      "recall": 0.8971,
+      "f1_score": 0.8592,
+      "confusion_matrix": {
+        "tn": 44,
+        "fp": 13,
+        "fn": 7,
+        "tp": 61
+      },
+      "roc_auc": 0.9342
+    },
+    "Sklearn_Logistic_Regression": {
+      "model_type": "Logistic Regression (Scikit-Learn L-BFGS)",
+      "is_baseline": false,
+      "best_params": {
+        "C": 5.0,
+        "solver": "lbfgs"
+      },
+      "train_cv_f1_mean": 0.8278,
+      "train_cv_f1_std": 0.0421,
+      "accuracy": 0.84,
+      "precision": 0.8243,
+      "recall": 0.8971,
+      "f1_score": 0.8592,
+      "confusion_matrix": {
+        "tn": 44,
+        "fp": 13,
+        "fn": 7,
+        "tp": 61
+      },
+      "roc_auc": 0.9345
+    },
+    "Decision_Tree": {
+      "model_type": "Decision Tree Classifier",
+      "is_baseline": false,
+      "best_params": {
+        "criterion": "gini",
+        "max_depth": 2,
+        "min_samples_split": 2
+      },
+      "train_cv_f1_mean": 0.848,
+      "train_cv_f1_std": 0.0462,
+      "accuracy": 0.816,
+      "precision": 0.7647,
+      "recall": 0.9559,
+      "f1_score": 0.8497,
+      "confusion_matrix": {
+        "tn": 37,
+        "fp": 20,
+        "fn": 3,
+        "tp": 65
+      },
+      "roc_auc": 0.8733
+    },
+    "Random_Forest": {
+      "model_type": "Random Forest Classifier",
+      "is_baseline": false,
+      "best_params": {
+        "max_depth": null,
+        "min_samples_split": 5,
+        "n_estimators": 100
+      },
+      "train_cv_f1_mean": 0.8482,
+      "train_cv_f1_std": 0.0552,
+      "accuracy": 0.832,
+      "precision": 0.8219,
+      "recall": 0.8824,
+      "f1_score": 0.8511,
+      "confusion_matrix": {
+        "tn": 44,
+        "fp": 13,
+        "fn": 8,
+        "tp": 60
+      },
+      "roc_auc": 0.9239
+    },
+    "Support_Vector_Machine": {
+      "model_type": "Support Vector Machine (SVC)",
+      "is_baseline": false,
+      "best_params": {
+        "C": 0.5,
+        "gamma": "scale",
+        "kernel": "rbf"
+      },
+      "train_cv_f1_mean": 0.8345,
+      "train_cv_f1_std": 0.0446,
+      "accuracy": 0.848,
+      "precision": 0.8182,
+      "recall": 0.9265,
+      "f1_score": 0.869,
+      "confusion_matrix": {
+        "tn": 43,
+        "fp": 14,
+        "fn": 5,
+        "tp": 63
+      },
+      "roc_auc": 0.9216
+    }
+  },
+  "best_benchmark_model": {
+    "key": "Support_Vector_Machine",
+    "model_type": "Support Vector Machine (SVC)",
+    "test_accuracy": 0.848,
+    "test_f1": 0.869,
+    "test_roc_auc": 0.9216
+  }
+}

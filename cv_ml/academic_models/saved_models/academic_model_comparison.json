@@ -1,0 +1,143 @@
+{
+  "notice": "EDUCATIONAL BENCHMARK NOTICE: Trained on the UCI Mathematics Student Performance dataset (Cortez & Silva, 2008) using strictly Academic & Attendance features. Results reflect model capacity, error characteristics, and scenario differences on this benchmark. They are NOT representative of RV University students or Indian engineering grading standards.",
+  "dataset_source": "UCI Machine Learning Repository: Student Performance (student-mat.csv)",
+  "total_records": 395,
+  "target": "G3 (Final Grade, 0-20 scale)",
+  "train_samples": 316,
+  "test_samples": 79,
+  "split_ratio": "80/20",
+  "random_state": 42,
+  "cv_folds": 5,
+  "scenarios": {
+    "setting_a_mid_semester": {
+      "name": "Academic & Attendance Metrics (with G1 & G2)",
+      "features": {
+        "numerical": [
+          "G1",
+          "G2",
+          "studytime",
+          "failures"
+        ],
+        "categorical": [],
+        "total_pre_encoded": 4,
+        "total_encoded": 4
+      },
+      "best_model": "Linear Regression",
+      "models": {
+        "Linear_Regression": {
+          "model_name": "Linear Regression",
+          "best_params": {
+            "fit_intercept": true
+          },
+          "cv_mae_mean": 1.1377,
+          "cv_mae_std": 0.2654,
+          "cv_rmse_mean": 1.8611,
+          "cv_rmse_std": 0.4326,
+          "cv_r2_mean": 0.8271,
+          "cv_r2_std": 0.0419,
+          "test_mae": 1.2916,
+          "test_rmse": 2.1157,
+          "test_r2": 0.7817
+        },
+        "Decision_Tree": {
+          "model_name": "Decision Tree Regressor",
+          "best_params": {
+            "max_depth": 4,
+            "min_samples_leaf": 2,
+            "min_samples_split": 2
+          },
+          "cv_mae_mean": 1.1705,
+          "cv_mae_std": 0.1636,
+          "cv_rmse_mean": 2.0398,
+          "cv_rmse_std": 0.3441,
+          "cv_r2_mean": 0.7929,
+          "cv_r2_std": 0.0303,
+          "test_mae": 1.379,
+          "test_rmse": 2.1919,
+          "test_r2": 0.7657
+        },
+        "Random_Forest": {
+          "model_name": "Random Forest Regressor",
+          "best_params": {
+            "max_depth": 5,
+            "min_samples_split": 2,
+            "n_estimators": 100
+          },
+          "cv_mae_mean": 1.1521,
+          "cv_mae_std": 0.2104,
+          "cv_rmse_mean": 1.9527,
+          "cv_rmse_std": 0.3955,
+          "cv_r2_mean": 0.8103,
+          "cv_r2_std": 0.036,
+          "test_mae": 1.2447,
+          "test_rmse": 1.9922,
+          "test_r2": 0.8064
+        }
+      }
+    },
+    "setting_b_early_semester": {
+      "name": "Early Academic & Attendance Metrics (Pre-Exam Only)",
+      "features": {
+        "numerical": [
+          "studytime",
+          "failures"
+        ],
+        "categorical": [],
+        "total_pre_encoded": 2,
+        "total_encoded": 2
+      },
+      "best_model": "Linear Regression",
+      "models": {
+        "Linear_Regression": {
+          "model_name": "Linear Regression",
+          "best_params": {
+            "fit_intercept": true
+          },
+          "cv_mae_mean": 3.2388,
+          "cv_mae_std": 0.4869,
+          "cv_rmse_mean": 4.2557,
+          "cv_rmse_std": 0.5425,
+          "cv_r2_mean": 0.0931,
+          "cv_r2_std": 0.1016,
+          "test_mae": 3.5277,
+          "test_rmse": 4.4461,
+          "test_r2": 0.0359
+        },
+        "Decision_Tree": {
+          "model_name": "Decision Tree Regressor",
+          "best_params": {
+            "max_depth": 3,
+            "min_samples_leaf": 1,
+            "min_samples_split": 2
+          },
+          "cv_mae_mean": 3.2534,
+          "cv_mae_std": 0.4628,
+          "cv_rmse_mean": 4.307,
+          "cv_rmse_std": 0.535,
+          "cv_r2_mean": 0.0715,
+          "cv_r2_std": 0.0898,
+          "test_mae": 3.5626,
+          "test_rmse": 4.4738,
+          "test_r2": 0.0239
+        },
+        "Random_Forest": {
+          "model_name": "Random Forest Regressor",
+          "best_params": {
+            "max_depth": 3,
+            "min_samples_split": 5,
+            "n_estimators": 100
+          },
+          "cv_mae_mean": 3.2701,
+          "cv_mae_std": 0.4456,
+          "cv_rmse_mean": 4.3102,
+          "cv_rmse_std": 0.5285,
+          "cv_r2_mean": 0.07,
+          "cv_r2_std": 0.0879,
+          "test_mae": 3.528,
+          "test_rmse": 4.4269,
+          "test_r2": 0.0443
+        }
+      }
+    }
+  }
+}

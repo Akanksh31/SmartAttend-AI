@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Subjects – Smart Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4 d-flex justify-content-between align-items-center">
+  <div>
+    <h2 class="fw-semibold mb-0">Subjects</h2>
+    <p class="text-muted mb-0">Manage subjects for each department and semester</p>
+  </div>
+  <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modal-add-subject">
+    <i class="bi bi-plus-circle me-1"></i>Add Subject
+  </button>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="table-subjects">
+        <thead class="table-light">
+          <tr>
+            <th>Code</th><th>Name</th><th>Department</th>
+            <th>Semester</th><th>Total Classes</th><th>Faculty</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="7" class="text-center text-muted py-3">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Subject Modal -->
+<div class="modal fade" id="modal-add-subject" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title">Add Subject</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-subject" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Subject Code <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="subject_code" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Subject Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="subject_name" required />
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-8">
+              <label class="form-label">Department <span class="text-danger">*</span></label>
+              <select class="form-select" name="department" required>
+                <option value="">Select…</option>
+                <option>Computer Science</option>
+                <option>Information Technology</option>
+                <option>Electronics</option>
+                <option>Mechanical</option>
+                <option>Civil</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label">Semester <span class="text-danger">*</span></label>
+              <select class="form-select" name="semester" required>
+                <option value="">–</option>
+                {% for i in range(1,9) %}<option>{{ i }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Faculty Name</label>
+            <input type="text" class="form-control" name="faculty_name" />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-save-subject">Save Subject</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/subjects.js') }}"></script>
+{% endblock %}

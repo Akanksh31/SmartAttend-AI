@@ -1,0 +1,18 @@
+[
+  {
+    "feature": "failures",
+    "importance": 0.7983,
+    "coefficient": -1.6589,
+    "abs_coefficient": 1.6589,
+    "direction": "negative",
+    "method": "relative_absolute_standardized_coefficient"
+  },
+  {
+    "feature": "studytime",
+    "importance": 0.2017,
+    "coefficient": 0.4191,
+    "abs_coefficient": 0.4191,
+    "direction": "positive",
+    "method": "relative_absolute_standardized_coefficient"
+  }
+]

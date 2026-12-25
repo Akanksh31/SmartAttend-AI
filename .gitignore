@@ -1,0 +1,76 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Face embeddings
+cv_ml/embeddings/data/
+
+# Model artefacts
+cv_ml/prediction_models/saved_models/*.npz
+cv_ml/liveness/models/*.onnx
+cv_ml/liveness/models/*.pt
+cv_ml/liveness/models/*.h5
+
+# Private training data
+cv_ml/training_data/raw/
+cv_ml/training_data/processed/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Private uploads
+uploads/
+
+# Logs
+logs/
+
+# Backup files
+*.bak
+*.backup
+
+# Excluded assignment
+docs/CALCULUS_OPTIMIZATION_ASSIGNMENT.md
+
+# IDE and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+*.ipynb

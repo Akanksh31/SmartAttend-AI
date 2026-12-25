@@ -1,0 +1,126 @@
+{
+  "3": {
+    "cluster_id": 3,
+    "name": "Consistent Learners",
+    "badge_class": "success",
+    "explanation": "You have built strong, disciplined study habits. You attend classes regularly, balance theory with practical work, and review course materials consistently.",
+    "key_observations": [
+      "High weekly study commitment (around 25.3 hours per week).",
+      "Strong lecture attendance (average 89.8%).",
+      "Regular revision habits (reviewing weekly or daily).",
+      "Solid academic performance across assessments (average 84.9%)."
+    ],
+    "practical_recommendations": [
+      "Try peer teaching or study groups. Explaining concepts to classmates is one of the best ways to deepen your own understanding.",
+      "Challenge yourself with advanced project topics or open-ended problems beyond the standard syllabus.",
+      "Protect your personal time. Schedule regular breaks to avoid fatigue during busy exam periods."
+    ],
+    "weekly_study_plan": [
+      "Monday\u2013Thursday: Spend 2 hours each day on lecture recaps and practice problems.",
+      "Friday: Spend 2 hours on hands-on lab exercises or course projects.",
+      "Weekend: A 90-minute review of the week's key topics, followed by planned rest."
+    ],
+    "centroid_stats": {
+      "size": 142,
+      "proportion_pct": 27.3,
+      "study_hours_mean": 25.3,
+      "revision_freq_mean": 3.6,
+      "practical_freq_mean": 3.27,
+      "attendance_mean": 89.8,
+      "marks_mean": 84.9
+    }
+  },
+  "2": {
+    "cluster_id": 2,
+    "name": "Hands-on Learners",
+    "badge_class": "primary",
+    "explanation": "You learn effectively through practical exercises, lab sessions, and direct implementation. Connecting theory to real-world code or projects helps you understand topics faster.",
+    "key_observations": [
+      "Frequent hands-on and lab activity (top practical engagement in your cohort).",
+      "Healthy class attendance (average 82.2%).",
+      "Solid overall academic marks (average 76.9%).",
+      "Steady study time (around 18.0 hours per week)."
+    ],
+    "practical_recommendations": [
+      "Connect formulas to code. Whenever you study a theoretical concept, write a short code sample or script to see it in action.",
+      "Set aside 30 minutes before each lab to review the underlying theory so you get maximum value from the practical.",
+      "Create one-page summary cheat sheets for definitions and formulas so you feel equally prepared for written exams."
+    ],
+    "weekly_study_plan": [
+      "Monday & Wednesday: 1.5 hours of lab exercises and hands-on coding.",
+      "Tuesday & Thursday: 1 hour dedicated to reviewing textbook theory and formulas.",
+      "Saturday: 2 hours building or refining a course mini-project."
+    ],
+    "centroid_stats": {
+      "size": 126,
+      "proportion_pct": 24.2,
+      "study_hours_mean": 18.0,
+      "revision_freq_mean": 2.44,
+      "practical_freq_mean": 3.58,
+      "attendance_mean": 82.2,
+      "marks_mean": 76.9
+    }
+  },
+  "1": {
+    "cluster_id": 1,
+    "name": "Students Who Need a Revision Plan",
+    "badge_class": "warning",
+    "explanation": "You understand concepts well during class, but infrequent revision can make it difficult to remember details later. A steady weekly revision schedule will help you avoid last-minute stress.",
+    "key_observations": [
+      "Moderate study time outside class (around 10.5 hours per week).",
+      "Class attendance is generally steady (average 73.0%).",
+      "Revision usually happens right before exams rather than on a weekly basis.",
+      "Marks are solid (average 60.6%), with strong potential to improve with regular review."
+    ],
+    "practical_recommendations": [
+      "Adopt short, frequent reviews. Spending just 20 minutes reviewing lecture notes on the day they are taught helps lock in memory.",
+      "Use flashcards or quick quizzes at the end of each topic to check what you remember before moving forward.",
+      "Form a small study partnership with a classmate to stay accountable to a weekly review schedule."
+    ],
+    "weekly_study_plan": [
+      "Monday, Wednesday, Friday: 45 minutes right after class reviewing the day's notes.",
+      "Tuesday & Thursday: 1 hour working through textbook problems or assignments.",
+      "Sunday: 1 hour reviewing topics from the past two weeks to reinforce memory."
+    ],
+    "centroid_stats": {
+      "size": 129,
+      "proportion_pct": 24.8,
+      "study_hours_mean": 10.5,
+      "revision_freq_mean": 1.53,
+      "practical_freq_mean": 2.1,
+      "attendance_mean": 73.0,
+      "marks_mean": 60.6
+    }
+  },
+  "0": {
+    "cluster_id": 0,
+    "name": "Students Who May Benefit from Extra Support",
+    "badge_class": "info",
+    "explanation": "You may be finding it challenging to keep up with class attendance or study time right now. With small, manageable daily steps and support from faculty, you can build steady progress.",
+    "key_observations": [
+      "Current weekly study time is under 5.8 hours.",
+      "Class attendance is currently below the recommended 75% mark (average 51.9%).",
+      "Revision and practical activities are infrequent right now.",
+      "Assessment scores show room for significant improvement with targeted guidance."
+    ],
+    "practical_recommendations": [
+      "Prioritize attending all upcoming lectures. Being present in class is the single fastest way to stay aligned with the course.",
+      "Start with small study blocks. Dedicate just 25 minutes each day to one core subject using a timer.",
+      "Visit faculty during office hours or connect with a mentor. Asking for clarification early saves hours of confusion later."
+    ],
+    "weekly_study_plan": [
+      "Monday\u2013Friday: Attend all scheduled lectures and write down 3 key takeaways from each.",
+      "Monday\u2013Thursday: One focused 30-minute study session reviewing that day's lecture.",
+      "Saturday: 1 hour practicing basic problem sets or reviewing essential concepts."
+    ],
+    "centroid_stats": {
+      "size": 123,
+      "proportion_pct": 23.7,
+      "study_hours_mean": 4.8,
+      "revision_freq_mean": 1.39,
+      "practical_freq_mean": 1.41,
+      "attendance_mean": 51.9,
+      "marks_mean": 39.2
+    }
+  }
+}

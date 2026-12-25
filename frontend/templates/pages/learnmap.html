@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}LearnMap AI – Student Study Behaviour Clustering{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+      <h2 class="fw-semibold">LearnMap AI: Study Behaviour Clustering &amp; Recommendations</h2>
+      <p class="text-muted mb-0">Discover your learning pattern and receive practical study advice tailored to your routine</p>
+    </div>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6">
+      <i class="bi bi-compass-fill me-1"></i>Unsupervised Machine Learning
+    </span>
+  </div>
+</div>
+
+<!-- ── Methodology & Benchmark Notice ────────────────────────────────────── -->
+<div class="alert alert-info border-0 shadow-sm p-3 mb-4" role="alert">
+  <div class="d-flex">
+    <i class="bi bi-info-circle-fill fs-4 me-3 text-info"></i>
+    <div>
+      <div class="fw-semibold">Methodology &amp; Benchmark Disclosure</div>
+      <div class="small text-muted mt-1">
+        LearnMap AI uses <strong>unsupervised K-Means machine learning</strong> to group similar study habits across five core dimensions (study time, revision cadence, practical activity, attendance, and assessment marks).
+        The reference model was trained on a synthetic study behavior dataset for development and algorithmic verification. Clusters have not been validated on real students.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- ── Left Column: 5-Feature Input Form ──────────────────────────────── -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent fw-semibold py-3">
+        <i class="bi bi-sliders me-2 text-primary"></i>Your Study Habits &amp; Academic Inputs
+      </div>
+      <div class="card-body p-4">
+        <p class="text-muted small mb-4">
+          Provide your current study routine and academic details below to receive personalized guidance.
+        </p>
+
+        <form id="learnmap-form" novalidate>
+          <!-- 1. Weekly Study Time -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="field-study-hours">
+              Weekly Study Time (outside class) <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="field-study-hours" min="0" max="80" step="0.5" value="16.0" required />
+              <span class="input-group-text">hrs / week</span>
+            </div>
+            <div class="form-text small">Estimated self-study and homework hours per week.</div>
+          </div>
+
+          <!-- 2. Revision Frequency -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="field-revision-freq">
+              Revision Frequency <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="field-revision-freq" required>
+              <option value="4">Daily structured revision</option>
+              <option value="3" selected>Weekly regular review</option>
+              <option value="2">Monthly review</option>
+              <option value="1">Rarely / Only before exams</option>
+            </select>
+            <div class="form-text small">How often you actively review previously taught concepts.</div>
+          </div>
+
+          <!-- 3. Practical Learning Frequency -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="field-practical-freq">
+              Practical Learning Activity Frequency <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="field-practical-freq" required>
+              <option value="4">Daily hands-on practice &amp; projects</option>
+              <option value="3" selected>Weekly coding &amp; lab exercises</option>
+              <option value="2">Monthly lab exercises</option>
+              <option value="1">Rarely / Theory-focused only</option>
+            </select>
+            <div class="form-text small">How often you write code, work in the lab, or build projects.</div>
+          </div>
+
+          <!-- 4. Attendance Percentage -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="field-attendance">
+              Lecture Attendance Percentage <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="field-attendance" min="0" max="100" step="0.1" value="82.0" required />
+              <span class="input-group-text">%</span>
+            </div>
+            <div class="form-text small">Your current course attendance (recommended minimum: 75%).</div>
+          </div>
+
+          <!-- 5. Current Marks -->
+          <div class="mb-4">
+            <label class="form-label small fw-semibold" for="field-marks">
+              Current Academic Marks (%) <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="field-marks" min="0" max="100" step="0.5" value="74.0" required />
+              <span class="input-group-text">%</span>
+            </div>
+            <div class="form-text small">Your average assessment score or recent test percentage (0–100).</div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4" id="btn-analyze">
+              <i class="bi bi-compass me-1"></i>Analyse Study Habits
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="btn-reset">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right Column: Results & Personalized Guidance ───────────────────── -->
+  <div class="col-lg-7">
+    <!-- Initial Placeholder State -->
+    <div id="state-placeholder" class="card border-0 shadow-sm text-center py-5">
+      <div class="card-body">
+        <div class="text-muted mb-3">
+          <i class="bi bi-diagram-3 fs-1 text-primary opacity-50"></i>
+        </div>
+        <h5 class="fw-semibold text-secondary">Ready to Analyse Your Study Habits</h5>
+        <p class="text-muted small mx-auto" style="max-width: 440px;">
+          Enter your five study metrics on the left and click <strong>Analyse Study Habits</strong> to see your learning group, observations, and personalized study recommendations.
+        </p>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="state-loading" class="card border-0 shadow-sm text-center py-5 d-none">
+      <div class="card-body">
+        <div class="spinner-border text-primary mb-3" role="status">
+          <span class="visually-hidden">Analysing...</span>
+        </div>
+        <h5 class="fw-semibold">Analysing Your Study Profile...</h5>
+        <p class="text-muted small">Comparing your metrics with learning patterns and generating your study plan.</p>
+      </div>
+    </div>
+
+    <!-- Error State (Red) -->
+    <div id="state-error" class="alert alert-danger border-0 shadow-sm d-none mb-4" role="alert">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-exclamation-octagon-fill fs-4 me-3 text-danger"></i>
+        <div>
+          <div class="fw-semibold" id="error-title">Analysis Could Not Complete</div>
+          <div class="small" id="error-message">An error occurred while analyzing study habits.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success State (Green) -->
+    <div id="state-success" class="alert alert-success border-0 shadow-sm d-none mb-4" role="alert">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-check-circle-fill fs-4 me-3 text-success"></i>
+        <div>
+          <div class="fw-semibold" id="success-title">Analysis Complete</div>
+          <div class="small" id="success-message">Here are your study profile results and personalized recommendations.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Container -->
+    <div id="state-results" class="d-none">
+      <!-- 1. Learning Group Header Card -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold tracking-wide">Your Learning Group</span>
+              <h3 class="fw-bold mb-0 text-dark" id="res-group-name">Consistent Learners</h3>
+            </div>
+            <div class="text-end">
+              <span class="badge fs-6 px-3 py-2" id="res-group-badge">Consistent Learners</span>
+              <div class="small text-muted mt-1" id="res-match-pct">88% Profile Match</div>
+            </div>
+          </div>
+
+          <p class="text-muted mt-3 mb-3" id="res-pattern-summary"></p>
+
+          <div class="border-top pt-3">
+            <div class="fw-semibold small text-secondary mb-2">Key Observations:</div>
+            <ul class="list-unstyled mb-0 row g-2 small text-muted" id="res-observations-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Three Practical Recommendations -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent fw-semibold py-3 text-primary">
+          <i class="bi bi-lightbulb-fill me-2"></i>Three Practical Recommendations
+        </div>
+        <div class="card-body p-4">
+          <ul class="mb-0 ps-3 text-dark small" id="res-recommendations-list"></ul>
+        </div>
+      </div>
+
+      <!-- 3. Suggested Weekly Study Plan -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent fw-semibold py-3 text-success">
+          <i class="bi bi-calendar-check-fill me-2"></i>Suggested Weekly Study Plan
+        </div>
+        <div class="card-body p-4">
+          <ul class="mb-0 ps-3 text-dark small" id="res-plan-list"></ul>
+        </div>
+      </div>
+
+      <!-- 4. Contextual Helpful Tips (shown when relevant) -->
+      <div class="card border-0 shadow-sm mb-4 d-none" id="res-tips-card">
+        <div class="card-header bg-transparent fw-semibold py-3 text-warning">
+          <i class="bi bi-info-circle-fill me-2"></i>Helpful Study Tips
+        </div>
+        <div class="card-body p-4">
+          <ul class="mb-0 ps-3 text-dark small" id="res-tips-list"></ul>
+        </div>
+      </div>
+
+      <!-- 5. Study Metric Comparison Breakdown -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent fw-semibold py-3">
+          <i class="bi bi-bar-chart-fill me-2 text-primary"></i>Comparison with Your Learning Group
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-4" id="metric-bars-container">
+            <!-- Dynamically populated via learnmap.js -->
+          </div>
+        </div>
+        <div class="card-footer bg-transparent small text-muted">
+          <i class="bi bi-info-circle me-1"></i>Metrics are compared against the average values of students in this learning group.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/learnmap.js') }}"></script>
+{% endblock %}

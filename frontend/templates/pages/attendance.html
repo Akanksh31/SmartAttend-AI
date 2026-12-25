@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance – Smart Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h2 class="fw-semibold">Mark Attendance</h2>
+  <p class="text-muted mb-0">Multi-face recognition with real-time AI Study Planner synchronization</p>
+</div>
+
+<div class="row g-4">
+  <!-- ── Session Setup ─────────────────────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold">Session Setup</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-medium">Subject</label>
+          <select class="form-select" id="att-subject">
+            <option value="">Select subject</option>
+            <!-- populated by JS -->
+          </select>
+          <div id="att-class-info" class="text-muted small mt-2 d-none">
+            <span class="badge bg-light text-dark border me-1" id="badge-dept">Dept: CSE</span>
+            <span class="badge bg-light text-dark border" id="badge-sem">Sem: 3</span>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label fw-medium">Date</label>
+            <input type="date" class="form-control" id="att-date" />
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-medium">Slot</label>
+            <input type="text" class="form-control" id="att-slot" placeholder="09:00–10:00" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-medium">Lecture Number</label>
+          <input type="number" class="form-control" id="att-lecture-num" placeholder="e.g. 1" min="1" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-medium">Topic Taught</label>
+          <select class="form-select" id="att-topic">
+            <option value="">Select syllabus topic...</option>
+            <option value="__custom__">Other / Custom topic...</option>
+          </select>
+          <input type="text" class="form-control mt-2 d-none" id="att-custom-topic" placeholder="Enter custom lecture topic" />
+        </div>
+
+        <button class="btn btn-success w-100" id="btn-start-session" disabled>
+          <i class="bi bi-camera-video me-1"></i>Start Camera Attendance
+        </button>
+        <button class="btn btn-primary w-100 mt-2 d-none" id="btn-finish-attendance">
+          <i class="bi bi-clipboard-check me-1"></i>Finish Attendance
+        </button>
+        <button class="btn btn-outline-danger w-100 mt-2 d-none" id="btn-stop-session">
+          <i class="bi bi-stop-circle me-1"></i>Cancel Camera Session
+        </button>
+        <button class="btn btn-outline-secondary w-100 mt-2" id="btn-manual-attendance" disabled>
+          <i class="bi bi-pencil-square me-1"></i>Mark Manually (No Camera)
+        </button>
+      </div>
+    </div>
+
+    <!-- Live counters -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">Attendance Counters</div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Total in Class</span>
+          <span class="fw-bold text-primary" id="counter-total">0</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Students Recognised (Present)</span>
+          <span class="fw-bold text-success" id="counter-present">0</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Not Yet Detected (Remaining)</span>
+          <span class="fw-bold text-secondary" id="counter-remaining">0</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted small">Unrecognised Faces</span>
+          <span class="fw-bold text-warning" id="counter-unknown">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Camera Feed ───────────────────────────────────────────────── -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+        <span>
+          Live Camera Feed
+          <span class="badge bg-danger ms-2" id="badge-live" style="display:none;">● LIVE</span>
+        </span>
+        <span class="text-muted small" id="live-instructions">Select subject & slot to begin</span>
+      </div>
+      <div class="card-body p-2">
+        <div class="position-relative bg-dark rounded overflow-hidden" style="min-height: 380px;">
+          <video id="att-camera" autoplay muted playsinline
+                 class="w-100" style="max-height:420px; object-fit:cover;"></video>
+          <!-- Overlay canvas for bounding boxes and labels drawn by JS -->
+          <canvas id="att-overlay" class="position-absolute top-0 start-0 w-100 h-100"
+                  style="pointer-events:none;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recognised students list -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold d-flex justify-content-between align-items-center">
+        <span>Recognised This Session</span>
+        <span class="badge bg-light text-muted border" id="badge-session-status">Idle</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 align-middle" id="table-recognised">
+            <thead class="table-light">
+              <tr>
+                <th>Student ID</th><th>Name</th><th>Time</th>
+                <th>Confidence</th><th>Liveness</th><th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="7" class="text-center text-muted py-3">Session not started</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Final Attendance Review Modal ──────────────────────────────────────── -->
+<div class="modal fade" id="modal-review-attendance" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-semibold" id="reviewModalLabel">
+          <i class="bi bi-clipboard-check text-primary me-2"></i>Final Attendance Review
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Session details banner -->
+        <div class="p-3 bg-light rounded mb-3 border">
+          <div class="row g-2 small">
+            <div class="col-sm-6"><strong>Subject:</strong> <span id="rev-subject">—</span></div>
+            <div class="col-sm-6"><strong>Date & Slot:</strong> <span id="rev-datetime">—</span></div>
+            <div class="col-sm-6"><strong>Lecture #:</strong> <span id="rev-lecture">—</span></div>
+            <div class="col-sm-6"><strong>Topic:</strong> <span id="rev-topic">—</span></div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <span class="badge bg-primary me-1">Total: <span id="rev-cnt-total">0</span></span>
+            <span class="badge bg-success me-1">Present: <span id="rev-cnt-present">0</span></span>
+            <span class="badge bg-secondary">Absent: <span id="rev-cnt-absent">0</span></span>
+          </div>
+          <div class="small text-muted">
+            <i class="bi bi-info-circle me-1"></i>Undetected students are marked Absent. Click toggle to override.
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" id="table-review-roster">
+            <thead class="table-light">
+              <tr>
+                <th>USN / Student ID</th>
+                <th>Name</th>
+                <th>Detection</th>
+                <th>Attendance Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody id="review-roster-body">
+              <!-- populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="btn-cancel-review">Cancel / Keep Editing</button>
+        <button type="button" class="btn btn-success" id="btn-confirm-save-attendance">
+          <i class="bi bi-check2-circle me-1"></i>Confirm & Save Attendance
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+{% endblock %}

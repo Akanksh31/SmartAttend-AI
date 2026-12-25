@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Register Student – Smart Attendance{% endblock %}
+
+{% block extra_css %}
+<style>
+  .photo-preview-box {
+    width: 140px; height: 140px;
+    border: 2px dashed #dee2e6;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: #f8f9fa;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .photo-preview-box:hover { border-color: #0d6efd; }
+  .photo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+
+  #photo-upload { display: none; }   /* triggered by clicking the preview box */
+
+  .student-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    object-fit: cover; background: #e9ecef;
+  }
+  .table td { vertical-align: middle; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-semibold mb-0">Register Student</h2>
+    <p class="text-muted mb-0 small">Add a new student record and optionally upload a face photo.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <!-- ── Registration form ────────────────────────────────────────── -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold py-3">
+        <i class="bi bi-person-plus me-2 text-primary"></i>New Student
+      </div>
+      <div class="card-body">
+
+        <!-- Alert area -->
+        <div id="form-alert" class="d-none mb-3"></div>
+
+        <form id="registration-form" novalidate>
+
+          <!-- Photo upload click-target -->
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="photo-preview-box" id="photo-preview-box"
+                 title="Click to choose a photo">
+              <span id="photo-placeholder">
+                <i class="bi bi-camera-fill fs-3 text-muted"></i>
+              </span>
+              <img id="photo-preview-img" src="" alt="Preview" class="d-none" />
+            </div>
+            <div>
+              <div class="fw-semibold small mb-1">Face Photo</div>
+              <div class="text-muted" style="font-size:.8rem;">
+                JPG / PNG / WebP · max 16 MB<br>Optional — required for face recognition later
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm mt-2"
+                      id="btn-choose-photo">
+                <i class="bi bi-upload me-1"></i>Choose Photo
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm mt-2 d-none"
+                      id="btn-clear-photo">
+                <i class="bi bi-x-circle me-1"></i>Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Hidden real file input -->
+          <input type="file" id="photo-upload" name="photo"
+                 accept="image/jpeg,image/png,image/webp" />
+
+          <!-- Required fields -->
+          <div class="mb-3">
+            <label for="student-id" class="form-label fw-semibold">
+              Student ID <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="student-id"
+                   name="student_id" placeholder="e.g. CS2021001"
+                   maxlength="20" required />
+            <div class="invalid-feedback">
+              Student ID is required (3–20 characters).
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="student-name" class="form-label fw-semibold">
+              Full Name <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="student-name"
+                   name="name" placeholder="Full name" required />
+            <div class="invalid-feedback">Name is required.</div>
+          </div>
+
+          <!-- Optional fields (collapsible) -->
+          <div class="mb-3">
+            <a class="small text-muted text-decoration-none"
+               data-bs-toggle="collapse" href="#optional-fields"
+               role="button" aria-expanded="false">
+              <i class="bi bi-chevron-down me-1"></i>Optional details
+            </a>
+          </div>
+
+          <div class="collapse" id="optional-fields">
+            <div class="mb-3">
+              <label for="student-email" class="form-label small">Email</label>
+              <input type="email" class="form-control form-control-sm"
+                     id="student-email" name="email" placeholder="student@college.edu" />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="student-phone" class="form-label small">Phone</label>
+                <input type="tel" class="form-control form-control-sm"
+                       id="student-phone" name="phone" placeholder="9876543210" />
+              </div>
+              <div class="col-6">
+                <label for="student-sem" class="form-label small">Semester</label>
+                <select class="form-select form-select-sm" id="student-sem" name="semester">
+                  <option value="">—</option>
+                  {% for i in range(1, 9) %}
+                  <option value="{{ i }}">{{ i }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="student-dept" class="form-label small">Department</label>
+              <select class="form-select form-select-sm" id="student-dept" name="department">
+                <option value="">Select…</option>
+                <option>Computer Science</option>
+                <option>Information Technology</option>
+                <option>Electronics</option>
+                <option>Mechanical</option>
+                <option>Civil</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 mt-2" id="btn-register">
+            <span id="btn-register-text">
+              <i class="bi bi-person-check me-2"></i>Register Student
+            </span>
+            <span id="btn-register-spinner" class="d-none">
+              <span class="spinner-border spinner-border-sm me-2"></span>Saving…
+            </span>
+          </button>
+
+        </form>
+
+        <!-- Face embedding section (shown after a student is registered) -->
+        <div id="embed-section" class="mt-3 p-3 bg-light rounded border d-none">
+          <div class="fw-semibold small mb-1">
+            <i class="bi bi-cpu me-1 text-primary"></i>Face Embedding
+          </div>
+          <div class="text-muted small mb-2" id="embed-status-text">
+            Click below to generate the face embedding for recognition.
+          </div>
+          <button class="btn btn-outline-primary btn-sm w-100" id="btn-generate-embedding">
+            <i class="bi bi-person-badge me-1"></i>Generate Face Embedding
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Registered students list ─────────────────────────────────── -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+          <i class="bi bi-people me-2 text-primary"></i>Registered Students
+        </span>
+        <div class="d-flex align-items-center gap-2">
+          <input type="search" class="form-control form-control-sm"
+                 id="student-search" placeholder="Search…" style="width:180px;" />
+          <button class="btn btn-sm btn-outline-secondary" id="btn-refresh"
+                  title="Refresh list">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0" id="students-table">
+            <thead class="table-light">
+              <tr>
+                <th style="width:50px;">Photo</th>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Registered</th>
+                <th style="width:60px;"></th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr id="row-loading">
+                <td colspan="6" class="text-center text-muted py-4">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Loading…
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer bg-transparent text-muted small py-2 px-3"
+           id="student-count-label">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Delete confirmation modal ────────────────────────────────────── -->
+<div class="modal fade" id="modal-delete" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-semibold text-danger">
+          <i class="bi bi-trash3 me-2"></i>Remove Student?
+        </h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-2 small">
+        Student <strong id="modal-delete-id"></strong> will be marked inactive.
+        This does not delete their attendance records.
+      </div>
+      <div class="modal-footer border-0 pt-0 gap-2">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-sm btn-danger" id="btn-confirm-delete">Remove</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/registration.js') }}"></script>
+{% endblock %}

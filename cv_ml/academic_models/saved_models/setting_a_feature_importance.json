@@ -1,0 +1,34 @@
+[
+  {
+    "feature": "G2",
+    "importance": 0.8091,
+    "coefficient": 3.6704,
+    "abs_coefficient": 3.6704,
+    "direction": "positive",
+    "method": "relative_absolute_standardized_coefficient"
+  },
+  {
+    "feature": "G1",
+    "importance": 0.1035,
+    "coefficient": 0.4697,
+    "abs_coefficient": 0.4697,
+    "direction": "positive",
+    "method": "relative_absolute_standardized_coefficient"
+  },
+  {
+    "feature": "failures",
+    "importance": 0.0722,
+    "coefficient": -0.3275,
+    "abs_coefficient": 0.3275,
+    "direction": "negative",
+    "method": "relative_absolute_standardized_coefficient"
+  },
+  {
+    "feature": "studytime",
+    "importance": 0.0152,
+    "coefficient": -0.069,
+    "abs_coefficient": 0.069,
+    "direction": "negative",
+    "method": "relative_absolute_standardized_coefficient"
+  }
+]
