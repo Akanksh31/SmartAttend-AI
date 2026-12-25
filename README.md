@@ -482,3 +482,13 @@ See `.env.example` for the full list. Key variables:
 
 *Built as a college project demonstrating Computer Vision, Machine Learning,
 and full-stack web development.*
+
+## Dataset Attribution
+
+The academic performance prediction module uses the Student Performance Dataset from the UCI Machine Learning Repository.
+
+- **Author:** Paulo Cortez (2008)
+- **License:** Creative Commons Attribution 4.0 (CC BY 4.0)
+- **Source:** https://doi.org/10.24432/C5TG7T
+
+The dataset is used for model training, academic research and educational demonstration.
