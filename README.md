@@ -492,3 +492,13 @@ The academic performance prediction module uses the Student Performance Dataset 
 - **Source:** https://doi.org/10.24432/C5TG7T
 
 The dataset is used for model training, academic research and educational demonstration.
+
+
+## Third-Party Models and Acknowledgements
+
+- **YuNet:** Pretrained face detection model from OpenCV Zoo (MIT License).
+- **SFace:** Pretrained face recognition model from OpenCV Zoo (Apache License 2.0).
+
+Source: https://github.com/opencv/opencv_zoo
+
+The respective model licenses are included in `cv_ml/face_detector/models/`.
